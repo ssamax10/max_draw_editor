@@ -45,8 +45,19 @@ spec:
             {{- end }}
           ports:
             - containerPort: {{ default 8000 $svc.containerPort }}
+          {{- if and (eq $name "postgres") $.Values.dbSchema.enabled }}
+          volumeMounts:
+            - name: db-schema
+              mountPath: /docker-entrypoint-initdb.d
+          {{- end }}
           resources:
 {{ toYaml (default $.Values.defaultResources $svc.resources) | nindent 12 }}
+      {{- if and (eq $name "postgres") $.Values.dbSchema.enabled }}
+      volumes:
+        - name: db-schema
+          configMap:
+            name: {{ $.Chart.Name }}-db-schema
+      {{- end }}
 ---
 {{- end }}
 {{- end }}

@@ -1,0 +1,9 @@
+{{- if .Values.dbSchema.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-db-schema
+data:
+  001_core.sql: |
+{{ .Values.dbSchema.schema | nindent 4 }}
+{{- end }}

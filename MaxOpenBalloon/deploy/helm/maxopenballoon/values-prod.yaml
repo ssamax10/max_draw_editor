@@ -2,12 +2,16 @@ global:
   imageTag: v1.0.0
   imagePullPolicy: IfNotPresent
 
+ingress:
+  enabled: true
+  host: openballoon.maxautocables.com
+
 auth:
   required: true
   oidcIssuer: https://apps.maxautocables.com/application/o/openballoon-maxauto/
   oidcJwksUrl: https://apps.maxautocables.com/application/o/openballoon-maxauto/jwks/
   oidcAudience:
-  tenantClaim: tenant_id
+  tenantClaim: oidc-tenant_id
 
 defaultResources:
   requests:
@@ -23,20 +27,24 @@ services:
     image:
       tag: v1.0.0
       pullPolicy: Always
+    containerPort: 5173
+    service:
+      type: ClusterIP
+      port: 5173
     env:
-      VITE_DRAWING_API_BASE: http://maxopenballoon-drawing-service:8000
-      VITE_GEOMETRY_API_BASE: http://maxopenballoon-geometry-service:8000
-      VITE_BALLOON_API_BASE: http://maxopenballoon-balloon-service:8000
-      VITE_AI_API_BASE: http://maxopenballoon-ai-service:8000
-      VITE_MCP_API_BASE: http://maxopenballoon-mcp-service:8000
-      VITE_REVISION_API_BASE: http://maxopenballoon-revision-service:8000
-      VITE_DWG_TRANSLATION_API_BASE: http://maxopenballoon-dwg-translation-service:8000
+      VITE_DRAWING_API_BASE: /api/drawing
+      VITE_GEOMETRY_API_BASE: /api/geometry
+      VITE_BALLOON_API_BASE: /api/balloon
+      VITE_AI_API_BASE: /api/ai
+      VITE_MCP_API_BASE: /api/mcp
+      VITE_REVISION_API_BASE: /api/revision
+      VITE_DWG_TRANSLATION_API_BASE: /api/dwg
       VITE_OIDC_ISSUER: https://apps.maxautocables.com/application/o/openballoon-maxauto/
       VITE_OIDC_CLIENT_ID: pUDiYjGaIpKBnaFjlDhp3UfHum7gBj3dZghLHkCP
       VITE_OIDC_REDIRECT_URI: https://openballoon.maxautocables.com
       VITE_OIDC_SCOPE: openid profile email
       VITE_OIDC_AUDIENCE:
-      VITE_TENANT_CLAIM: tenant_id
+      VITE_TENANT_CLAIM: oidc-tenant_id
   drawing-service:
     replicas: 3
   geometry-service:
